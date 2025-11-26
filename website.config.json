@@ -1,13 +1,13 @@
 {
   "site": {
-    "name": "Minimal Starter",
-    "tagline": "Your Creative Canvas",
-    "description": "A clean, minimal starter template providing the perfect foundation for your next project. Built with modern tools and ready for your creativity.",
-    "ogImage": "/og-image.png",
+    "name": "AI Image Detector",
+    "tagline": "Detect AI-Generated Images Instantly",
+    "description": "Free AI-powered tool to analyze and detect whether images are AI-generated or real. Upload any image and get instant results with confidence scores and detailed analysis.",
+    "ogImage": "/hero.png",
     "twitterHandle": "",
     "contact": {
       "email": "contact@example.com",
-      "company": "Your Company",
+      "company": "AI Image Detector",
       "address": ""
     },
     "legal": {
