@@ -9,6 +9,14 @@ const detectImageSchema = z.object({
   image: z.string(),
 });
 
+const reverseSearchSchema = z.object({
+  image: z.string(),
+});
+
+const emailSearchSchema = z.object({
+  image: z.string(),
+});
+
 export const detectRoutes = new Hono<HonoContext>().post(
   '/',
   zValidator('json', detectImageSchema),
@@ -47,14 +55,14 @@ export const detectRoutes = new Hono<HonoContext>().post(
 4. List of characteristics observed (e.g., "unnatural lighting", "perfect symmetry", "text artifacts")
 5. Detailed reasoning for your conclusion
 
-Format your response as JSON with this structure:
+Format your response ONLY as valid JSON with this exact structure (no markdown, no code blocks):
 {
   "isAiGenerated": boolean,
   "confidence": number,
   "details": {
-    "artifacts": string[],
-    "patterns": string[],
-    "reasoning": string
+    "artifacts": ["example1", "example2"],
+    "patterns": ["pattern1", "pattern2"],
+    "reasoning": "detailed explanation"
   }
 }`,
               },
@@ -65,17 +73,38 @@ Format your response as JSON with this structure:
             ],
           },
         ],
+        maxTokens: 1000,
       });
 
-      const result = JSON.parse(text);
+      let result;
+      try {
+        const cleanedText = text.trim().replace(/^```json\s*|\s*```$/g, '');
+        result = JSON.parse(cleanedText);
+      } catch (parseError) {
+        console.error('JSON parse error:', parseError, 'Text:', text);
+        return c.json({
+          isAiGenerated: false,
+          confidence: 0,
+          details: {
+            artifacts: [],
+            patterns: [],
+            reasoning: 'Unable to parse AI response. Please try again.',
+          },
+        });
+      }
 
       return c.json(result);
     } catch (error) {
       console.error('Image detection error:', error);
       return c.json(
         {
-          error: 'Failed to analyze image',
-          message: error instanceof Error ? error.message : 'Unknown error',
+          isAiGenerated: false,
+          confidence: 0,
+          details: {
+            artifacts: [],
+            patterns: [],
+            reasoning: 'Analysis failed. Please try again.',
+          },
         },
         500
       );
